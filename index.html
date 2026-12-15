@@ -1764,6 +1764,7 @@
   <div class="stats-header">
     <div class="stats-title">⚽ ESTADÍSTICAS</div>
     <div class="year-selector" id="yearSelector"></div>
+    <div class="year-selector" id="tipoSelector"></div>
   </div>
 
   <div class="dt-stats-bar" id="dtStatsBar">
@@ -1996,6 +1997,7 @@ const STAT_DEFS = [
 
 // ─── APP STATE ───
 let selectedYear = new Date().getFullYear().toString();
+let selectedTipo = null; // null = TODO · "TORNEO" | "COPA" | "AMISTOSO"
 
 const State = {
   isDT:             false,
@@ -2126,16 +2128,29 @@ function renderYearSelector() {
     const isActive = (opt === 'TODOS' && !selectedYear) || opt === selectedYear;
     return `<button class="year-pill${isActive ? ' active' : ''}" onclick="UI.onYearChange('${opt}')">${opt}</button>`;
   }).join('');
+
+  const tipoBox = document.getElementById('tipoSelector');
+  if (!tipoBox) return;
+  const tipos = [[null, 'TODO'], ['TORNEO', 'TORNEO'], ['COPA', 'COPAS'], ['AMISTOSO', 'AMISTOSOS']];
+  tipoBox.innerHTML = tipos.map(([val, lbl]) =>
+    `<button class="year-pill${selectedTipo === val ? ' active' : ''}" onclick="UI.onTipoChange(${val ? `'${val}'` : 'null'})">${lbl}</button>`
+  ).join('');
+}
+
+// Partidos sin tipo se consideran AMISTOSO (mismo criterio que el resto de la app)
+function matchesTipo(p, tipoFilter) {
+  return !tipoFilter || (p.tipo || "AMISTOSO") === tipoFilter;
 }
 
 // ─── COMPUTE TOTALS ───
-function computeTotals(yearFilter) {
+function computeTotals(yearFilter, tipoFilter) {
   const totals = {};
   PLAYERS.forEach(p => { totals[p.name] = defaultPlayerStats(); totals[p.name].partidos = 0; });
 
   Object.values(State.allPartidos).forEach(partido => {
     if (yearFilter && partido.fecha && partido.fecha.substring(0, 4) !== yearFilter) return;
     if (yearFilter && !partido.fecha) return;
+    if (!matchesTipo(partido, tipoFilter)) return;
     const stats = partido.stats || {};
     Object.entries(stats).forEach(([name, s]) => {
       if (!totals[name]) return;
@@ -2257,11 +2272,10 @@ const Render = {
 
   stats() {
     renderYearSelector();
-    const totals = computeTotals(selectedYear);
-    const partidos = Object.values(State.allPartidos).filter(p => {
-      if (!selectedYear) return true;
-      return p.fecha && p.fecha.substring(0, 4) === selectedYear;
-    });
+    const totals = computeTotals(selectedYear, selectedTipo);
+    const pasaFiltro = p => matchesTipo(p, selectedTipo) &&
+      (!selectedYear || (p.fecha && p.fecha.substring(0, 4) === selectedYear));
+    const partidos = Object.values(State.allPartidos).filter(pasaFiltro);
 
     document.getElementById("dtStatsBar").classList.toggle("visible", State.isDT);
 
@@ -2312,11 +2326,11 @@ const Render = {
     // Match history
     const mh = document.getElementById("matchHistoryList");
     if (!partidos.length) {
-      mh.innerHTML = `<div class="empty-state">📋<br>${selectedYear ? 'Sin partidos en ' + selectedYear : 'Sin partidos cargados'}<br><span style="font-size:10px;opacity:.5">El DT puede agregar partidos arriba</span></div>`;
+      mh.innerHTML = `<div class="empty-state">📋<br>${selectedYear || selectedTipo ? 'Sin partidos' + (selectedTipo ? ' de ' + selectedTipo : '') + (selectedYear ? ' en ' + selectedYear : '') : 'Sin partidos cargados'}<br><span style="font-size:10px;opacity:.5">El DT puede agregar partidos arriba</span></div>`;
     } else {
       mh.innerHTML = "";
       Object.entries(State.allPartidos)
-        .filter(([, p]) => !selectedYear || (p.fecha && p.fecha.substring(0, 4) === selectedYear))
+        .filter(([, p]) => pasaFiltro(p))
         .sort(([,a],[,b]) => (b.fecha||"").localeCompare(a.fecha||""))
         .forEach(([pid, p]) => {
           const lima  = Number(p.score_lima) || 0;
@@ -2580,6 +2594,11 @@ window.UI = window.App = {
   // ── Year selector ──
   onYearChange(year) {
     selectedYear = year === 'TODOS' ? null : year;
+    Render.stats();
+  },
+
+  onTipoChange(tipo) {
+    selectedTipo = tipo;
     Render.stats();
   },
 
