@@ -914,6 +914,10 @@
       -webkit-backdrop-filter: blur(12px);
     }
 
+    @media (min-width: 600px) {
+      .bottom-nav { max-width: 520px; margin: 0 auto; border-radius: 16px 16px 0 0; }
+    }
+
     /* Línea decorativa superior con gradiente cyan */
     .bottom-nav::before {
       content: "";
@@ -1125,6 +1129,130 @@
       .filter-context { transition: none; }
     }
 
+    /* Pestañas de estadísticas */
+    .stats-tabs {
+      display: flex;
+      gap: 2px;
+      margin: 18px 0 4px;
+      border-bottom: 1px solid var(--border-2);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stats-tabs::-webkit-scrollbar { display: none; }
+    .stats-tab {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 10px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      color: var(--text-3);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .2s, border-color .2s;
+    }
+    .stats-tab[aria-selected="true"] { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .stats-tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+    .stab-pane[hidden] { display: none; }
+
+    /* Transición breve al cambiar filtro o pestaña */
+    @keyframes statsFade { from { opacity: .2; } to { opacity: 1; } }
+    #statsPanes.fade-in { animation: statsFade .15s ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      #statsPanes.fade-in { animation: none; }
+    }
+
+    /* Placeholders de carga */
+    @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    .skel {
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-3) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: skel 1.2s linear infinite;
+    }
+    .skel-tile { height: 74px; }
+    .is-loading .leader-name, .is-loading .leader-value {
+      color: transparent;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-3) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: skel 1.2s linear infinite;
+    }
+    .is-loading .leader-name { width: 70%; }
+    .is-loading .leader-value { width: 36px; height: 34px; }
+    @media (prefers-reduced-motion: reduce) {
+      .skel, .is-loading .leader-name, .is-loading .leader-value { animation: none; }
+    }
+
+    /* Gráficos por mes */
+    .chart { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 12px 10px; margin-bottom: 8px; }
+    .chart-title { font-family: "Inter", system-ui, sans-serif; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .chart-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .chart-plot { position: relative; height: 140px; margin-left: 30px; }
+    .chart-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
+    .chart-grid span { position: absolute; right: calc(100% + 6px); top: -7px; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .chart-cols { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+    .chart-col {
+      flex: 1; height: 100%;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: none; border: none; padding: 0; cursor: pointer;
+    }
+    .chart-col:focus-visible, .chart-dot:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .chart-col.active { background: rgba(255,255,255,.04); }
+    .chart-stack { width: 60%; max-width: 24px; display: flex; flex-direction: column-reverse; gap: 2px; }
+    .chart-stack i { display: block; min-height: 2px; }
+    .chart-stack i:last-child { border-radius: 4px 4px 0 0; }
+    .bg-win { background: var(--win); } .bg-draw { background: var(--draw); } .bg-loss { background: var(--loss); }
+    .chart-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .chart-svg path { fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .chart-dot {
+      position: absolute; width: 28px; height: 28px; margin: 0 0 -14px -14px;
+      background: none; border: none; padding: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chart-dot::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 2px var(--surface); }
+    .chart-dot.active::after { width: 12px; height: 12px; }
+    .chart-endlbl { position: absolute; transform: translate(-100%, -150%); font-size: 12px; font-weight: 700; color: var(--text); pointer-events: none; white-space: nowrap; }
+    .chart-x { display: flex; margin-left: 30px; margin-top: 6px; }
+    .chart-x span { flex: 1; text-align: center; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: visible; }
+    .chart-readout { font-size: 12px; color: var(--text-2); margin-top: 8px; min-height: 16px; }
+    .adv-details summary { cursor: pointer; font-size: 12px; color: var(--cyan); padding: 10px 0; min-height: 44px; display: flex; align-items: center; }
+    .adv-details summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    /* Barra de progreso en tarjetas */
+    .adv-bar { height: 4px; border-radius: 2px; background: var(--surface-3); margin: 6px 8px 0; overflow: hidden; }
+    .adv-bar i { display: block; height: 100%; border-radius: 2px; background: var(--cyan); }
+    .adv-bar i.bg-win { background: var(--win); } .adv-bar i.bg-draw { background: var(--draw); } .adv-bar i.bg-loss { background: var(--loss); }
+
+    /* Forma (últimos partidos) */
+    .adv-forma-lbl { font-size: 11px; color: var(--text-3); letter-spacing: 1px; margin-top: 10px; }
+    .adv-forma-info { font-size: 12px; color: var(--text-2); min-height: 16px; margin-top: 4px; }
+
+    /* Tablas: indicador de scroll, cebra, encabezado fijo y líder por columna */
+    .adv-table-outer { position: relative; }
+    .adv-table-outer::after {
+      content: ""; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 28px;
+      border-radius: 0 8px 8px 0;
+      background: linear-gradient(90deg, transparent, rgba(11,14,31,.95));
+      pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .adv-table-outer.has-more::after { opacity: 1; }
+    .adv-table tbody tr:nth-child(even) td { background: var(--surface-2); }
+    .adv-table-wrap.tall { max-height: 65vh; overflow: auto; }
+    .adv-table-wrap.tall thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+    .adv-table-wrap.tall thead th:first-child { z-index: 2; }
+    .adv-table td.is-best { color: var(--cyan); font-weight: 700; }
+    .th-sort {
+      all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 32px;
+    }
+    .th-sort:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 2px; }
+
     /* Colores semánticos */
     .c-win  { color: var(--win)  !important; }
     .c-draw { color: var(--draw) !important; }
@@ -1256,7 +1384,9 @@
     .adv-tile-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
     .adv-note { font-size: 12px; color: var(--text-3); margin: 0 0 8px; }
     .adv-forma { display: flex; gap: 5px; margin-top: 8px; }
-    .adv-forma span { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: "Bebas Neue", sans-serif; font-size: 13px; color: var(--bg); }
+    .adv-forma button { border: none; padding: 0; cursor: pointer; }
+    .adv-forma button.active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text-2); }
+    .adv-forma button { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: "Bebas Neue", sans-serif; font-size: 13px; color: var(--bg); }
     .adv-forma .win { background: var(--win); } .adv-forma .draw { background: var(--draw); } .adv-forma .loss { background: var(--loss); }
     .adv-recs { display: flex; flex-direction: column; gap: 6px; }
     .adv-rec { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -1879,7 +2009,7 @@
 </div>
 
 <!-- ── STATS SCREEN ── -->
-<div id="screenStats">
+<div id="screenStats" class="is-loading">
   <div class="stats-header">
     <div class="stats-title">⚽ ESTADÍSTICAS</div>
     <div id="statsFilters">
@@ -1902,6 +2032,15 @@
     <button class="btn-new-training" onclick="UI.openNewTraining()">🏋️ CARGAR ENTRENAMIENTO</button>
   </div>
 
+  <div class="stats-tabs" role="tablist" aria-label="Secciones de estadísticas" id="statsTabs">
+    <button class="stats-tab" role="tab" id="stab-resumen" aria-controls="pane-resumen" aria-selected="true" onclick="UI.onStabChange('resumen')">RESUMEN</button>
+    <button class="stats-tab" role="tab" id="stab-partidos" aria-controls="pane-partidos" aria-selected="false" tabindex="-1" onclick="UI.onStabChange('partidos')">PARTIDOS</button>
+    <button class="stats-tab" role="tab" id="stab-jugadores" aria-controls="pane-jugadores" aria-selected="false" tabindex="-1" onclick="UI.onStabChange('jugadores')">JUGADORES</button>
+    <button class="stats-tab" role="tab" id="stab-rivales" aria-controls="pane-rivales" aria-selected="false" tabindex="-1" onclick="UI.onStabChange('rivales')">RIVALES</button>
+  </div>
+
+  <div id="statsPanes">
+  <section class="stab-pane" data-stab="resumen" id="pane-resumen" role="tabpanel" aria-labelledby="stab-resumen">
   <div class="leaders-grid" id="leadersGrid">
     <div class="leader-card">
       <div class="leader-media"><span class="leader-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5h-5.4l-1.6-5z"/><path d="M12 3v4.5M20.6 9.4l-4.3 1.2M17.3 19.3l-2.6-3.7M6.7 19.3l2.6-3.7M3.4 9.4l4.3 1.2"/></svg></span></div>
@@ -1925,13 +2064,24 @@
     </div>
   </div>
 
-  <div id="advStats"></div>
+  <div id="advResumen"></div>
+  </section>
 
+  <section class="stab-pane" data-stab="partidos" id="pane-partidos" role="tabpanel" aria-labelledby="stab-partidos" hidden>
   <div class="stats-section-title">PARTIDOS <span id="matchRecord" style="color:var(--text-3);font-size:12px;font-family:sans-serif;font-weight:normal;letter-spacing:1px"></span></div>
   <div id="matchHistoryList"><div class="empty-state">📋<br>Sin partidos cargados</div></div>
+  </section>
 
+  <section class="stab-pane" data-stab="jugadores" id="pane-jugadores" role="tabpanel" aria-labelledby="stab-jugadores" hidden>
+  <div id="advJugadores"></div>
   <div class="stats-section-title" style="margin-top:20px">PLANTEL</div>
   <div id="playerStatsList"></div>
+  </section>
+
+  <section class="stab-pane" data-stab="rivales" id="pane-rivales" role="tabpanel" aria-labelledby="stab-rivales" hidden>
+  <div id="advRivales"></div>
+  </section>
+  </div>
 </div>
 
 <!-- ── PLAYER DETAIL MODAL ── -->
@@ -2150,6 +2300,7 @@ const State = {
   formation:        "4-4-2",
   assigned:         {},        // { slotIndex: playerName | null }
   allPartidos:      {},
+  partidosLoaded:   false,
   allEntrenamientos:{},
   currentTab:       "formacion",
   // Match modal state
@@ -2237,6 +2388,7 @@ onAuthStateChanged(auth, user => {
   // Sync stats
   onValue(partidosRef, snap => {
     State.allPartidos = snap.val() || {};
+    State.partidosLoaded = true;
     if (State.currentTab === "stats") Render.stats();
     // Refresh open player detail
     const pd = document.getElementById("playerDetailOverlay");
@@ -2244,6 +2396,10 @@ onAuthStateChanged(auth, user => {
       const name = document.getElementById("pdName").textContent;
       if (name) UI.openPlayerDetail(name, computeTotals()[name]);
     }
+  }, () => {
+    // Si la lectura falla, se sale del estado de carga y se muestra el estado vacío
+    State.partidosLoaded = true;
+    if (State.currentTab === "stats") Render.stats();
   });
 
   onValue(entrenamientosRef, snap => {
@@ -2289,6 +2445,26 @@ function renderYearSelector() {
 }
 
 const TIPO_OPCIONES = [[null, 'TODAS'], ['TORNEO', 'TORNEO'], ['COPA', 'COPAS'], ['AMISTOSO', 'AMISTOSOS']];
+
+// Transición breve para que se note el cambio de datos
+function statsFade() {
+  const el = document.getElementById("statsPanes");
+  if (!el) return;
+  el.classList.remove("fade-in");
+  void el.offsetWidth;
+  el.classList.add("fade-in");
+}
+
+// Pestañas: flechas izquierda/derecha para moverse entre ellas (patrón ARIA tablist)
+document.getElementById("statsTabs")?.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const tabs = [...document.querySelectorAll("#statsTabs .stats-tab")];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+  next.focus();
+  next.click();
+});
 
 // Muestra la barra fija con el filtro activo cuando los filtros salen de pantalla
 let filterObserver = null;
@@ -2441,6 +2617,14 @@ const Render = {
 
   stats() {
     renderYearSelector();
+    const screen = document.getElementById("screenStats");
+    if (!State.partidosLoaded) {
+      screen.classList.add("is-loading");
+      document.getElementById("advResumen").innerHTML =
+        `<div class="adv-tiles" style="margin-top:24px" aria-label="Cargando estadísticas">${'<div class="skel skel-tile"></div>'.repeat(8)}</div>`;
+      return;
+    }
+    screen.classList.remove("is-loading");
     const totals = computeTotals(selectedYear, selectedTipo);
     const pasaFiltro = p => matchesTipo(p, selectedTipo) &&
       (!selectedYear || (p.fecha && p.fecha.substring(0, 4) === selectedYear));
@@ -2468,6 +2652,7 @@ const Render = {
           photo = document.createElement("img");
           photo.className = "leader-photo";
           photo.alt = "";
+          photo.width = 52; photo.height = 52;
           photo.onerror = function() { this.style.display = "none"; };
           const media = card.querySelector(".leader-media");
           media.insertBefore(photo, media.firstChild);
@@ -2548,16 +2733,16 @@ const Render = {
         const row = document.createElement("div");
         row.className = "player-stat-row";
         row.innerHTML = `
-          <img class="player-stat-avatar" src="/images/${escAttr(p.name.toLowerCase())}.jpg">
+          <img class="player-stat-avatar" src="/images/${escAttr(p.name.toLowerCase())}.jpg" width="36" height="36" loading="lazy" alt="">
           <div class="player-stat-info">
             <div class="player-stat-name">${esc(p.name)}</div>
             <div class="player-stat-pos">${esc(POS_ABBR[p.pos] || p.pos)} · ${t.partidos || 0} PARTIDOS</div>
           </div>
           <div class="player-stat-badges">
-            <span class="stat-badge ${(t.goles||0)===0?"zero":"highlight"}">⚽ ${t.goles||0}</span>
-            <span class="stat-badge ${(t.asistencias||0)===0?"zero":""}">🅰️ ${t.asistencias||0}</span>
-            <span class="stat-badge ${(t.mvp||0)===0?"zero":""}">⭐ ${t.mvp||0}</span>
-            <span class="stat-badge ${(t.amarillas||0)===0?"zero":""}">🟨 ${t.amarillas||0}</span>
+            <span class="stat-badge ${(t.goles||0)===0?"zero":"highlight"}" role="img" aria-label="${t.goles||0} goles">⚽ ${t.goles||0}</span>
+            <span class="stat-badge ${(t.asistencias||0)===0?"zero":""}" role="img" aria-label="${t.asistencias||0} asistencias">🅰️ ${t.asistencias||0}</span>
+            <span class="stat-badge ${(t.mvp||0)===0?"zero":""}" role="img" aria-label="${t.mvp||0} MVP">⭐ ${t.mvp||0}</span>
+            <span class="stat-badge ${(t.amarillas||0)===0?"zero":""}" role="img" aria-label="${t.amarillas||0} amarillas">🟨 ${t.amarillas||0}</span>
           </div>`;
         row.addEventListener("click", () => UI.openPlayerDetail(p.name, totals[p.name]));
         pl.appendChild(row);
@@ -2569,9 +2754,13 @@ const Render = {
 // Puntos y efectividad: solo TORNEO y COPA (los amistosos no suman).
 let advSortKey = "goles";
 
+let selectedStab = "resumen";
+
 function renderAdvancedStats(partidos) {
-  const box = document.getElementById("advStats");
-  if (!box) return;
+  const boxR = document.getElementById("advResumen");
+  const boxJ = document.getElementById("advJugadores");
+  const boxV = document.getElementById("advRivales");
+  if (!boxR || !boxJ || !boxV) return;
   // Solo partidos cargados en la app (con marcador); excluye registros importados con otro formato
   const ms = partidos
     .filter(p => p.score_lima != null && p.score_rival != null && /^\d{4}-\d{2}-\d{2}$/.test(p.fecha || ""))
@@ -2580,7 +2769,11 @@ function renderAdvancedStats(partidos) {
       return { p, gl, gr, tipo: p.tipo || "AMISTOSO", res: gl > gr ? "G" : gl === gr ? "E" : "P" };
     })
     .sort((a, b) => a.p.fecha.localeCompare(b.p.fecha));
-  if (!ms.length) { box.innerHTML = ""; return; }
+  if (!ms.length) {
+    boxR.innerHTML = boxJ.innerHTML = "";
+    boxV.innerHTML = '<div class="empty-state">📋<br>Sin partidos para este filtro</div>';
+    return;
+  }
 
   const oficial = m => m.tipo !== "AMISTOSO";
   const ptsDe = arr => arr.reduce((s, m) => s + (m.res === "G" ? 3 : m.res === "E" ? 1 : 0), 0);
@@ -2595,11 +2788,14 @@ function renderAdvancedStats(partidos) {
     return { pj: arr.length, g, e, p: arr.length - g - e, gf, gc, dg: gf - gc,
              pts: of.length ? ptsDe(of) : null, efect: efect(arr) };
   };
+  // opts: id, sorted (columna ordenada), tall (encabezado fijo con scroll vertical), best(fila, col) → resaltar
   const table = (heads, rows, opts = {}) => `
-    <div class="adv-table-wrap"><table class="adv-table"${opts.id ? ` id="${opts.id}"` : ""}>
-      <thead><tr>${heads.map(h => `<th${h.sort ? ` data-sort="${h.sort}"` : ""}${h.sort && h.sort === opts.sorted ? ' class="sorted"' : ""}>${esc(h.t)}</th>`).join("")}</tr></thead>
-      <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody>
-    </table></div>`;
+    <div class="adv-table-outer"><div class="adv-table-wrap${opts.tall ? " tall" : ""}"><table class="adv-table"${opts.id ? ` id="${opts.id}"` : ""}>
+      <thead><tr>${heads.map(h => h.sort
+        ? `<th data-sort="${h.sort}" aria-sort="${h.sort === opts.sorted ? "descending" : "none"}"${h.sort === opts.sorted ? ' class="sorted"' : ""}><button type="button" class="th-sort">${esc(h.t)}${h.sort === opts.sorted ? " ▼" : ""}</button></th>`
+        : `<th>${esc(h.t)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td${opts.best && opts.best(ri, ci) ? ' class="is-best"' : ""}>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div></div>`;
   // Adaptación al filtro de competencia: con AMISTOSOS no hay puntos; con un solo tipo, el desglose por tipo sobra
   const soloAmistosos = selectedTipo === "AMISTOSO";
   const unTipo = !!selectedTipo;
@@ -2614,11 +2810,12 @@ function renderAdvancedStats(partidos) {
   const t = agg(ms);
   const nOf = ms.filter(oficial).length;
   // tile(valor, etiqueta, sub, tono, subHtml): sub se escapa; subHtml es HTML armado internamente
-  const tile = (val, lbl, sub = "", tono = "", subHtml = "") => `<div class="adv-tile"><div class="adv-tile-val ${tono}">${esc(String(val))}</div><div class="adv-tile-lbl">${esc(lbl)}</div>${subHtml ? `<div class="adv-tile-sub">${subHtml}</div>` : sub ? `<div class="adv-tile-sub">${esc(sub)}</div>` : ""}</div>`;
+  // bar: proporción 0–1 para una barra de progreso (opcional)
+  const tile = (val, lbl, sub = "", tono = "", subHtml = "", bar = null) => `<div class="adv-tile"><div class="adv-tile-val ${tono}">${esc(String(val))}</div><div class="adv-tile-lbl">${esc(lbl)}</div>${subHtml ? `<div class="adv-tile-sub">${subHtml}</div>` : sub ? `<div class="adv-tile-sub">${esc(sub)}</div>` : ""}${bar != null ? `<div class="adv-bar" role="img" aria-label="${Math.round(bar * 100)}%"><i class="${tono.replace("c-", "bg-")}" style="width:${Math.round(bar * 100)}%"></i></div>` : ""}</div>`;
   const tiles = [
     tile(t.pj, "Partidos", "", "", gepHtml(t)),
     ...(soloAmistosos ? [] : [
-      tile(t.pts == null ? "—" : t.pts, "Puntos", `de ${nOf * 3} (oficiales)`),
+      tile(t.pts == null ? "—" : t.pts, "Puntos", `de ${nOf * 3} (oficiales)`, tonoEfect(t.efect), "", t.efect),
       tile(pct(t.efect), "Efectividad", selectedTipo ? selectedTipo.toLowerCase() : "torneo + copa", tonoEfect(t.efect)),
     ]),
     tile(signed(t.dg), "Dif. de gol", `${t.gf} a favor · ${t.gc} en contra`, tonoSigno(t.dg)),
@@ -2632,17 +2829,22 @@ function renderAdvancedStats(partidos) {
   const maxRun = ok => { let best = 0, cur = 0; ms.forEach(m => { cur = ok(m) ? cur + 1 : 0; best = Math.max(best, cur); }); return best; };
   const last = ms[ms.length - 1].res;
   let k = 0; for (let i = ms.length - 1; i >= 0 && ms[i].res === last; i--) k++;
-  const actual = k + " " + ({ G: k > 1 ? "victorias" : "victoria", E: k > 1 ? "empates" : "empate", P: k > 1 ? "derrotas" : "derrota" })[last];
+  const actualTxt = ({ G: k > 1 ? "victorias" : "victoria", E: k > 1 ? "empates" : "empate", P: k > 1 ? "derrotas" : "derrota" })[last];
   const rachas = [
     tile(maxRun(m => m.res !== "P"), "Invicto (máx.)", "", "c-win"),
     tile(maxRun(m => m.res === "G"), "Victorias seguidas", "", "c-win"),
     tile(maxRun(m => m.res === "P"), "Derrotas seguidas", "", "c-loss"),
     tile(maxRun(m => m.res !== "G"), "Sin ganar (máx.)", "", "c-loss"),
     tile(maxRun(m => m.gl > 0), "Marcando seguido"),
-    tile(actual, "Racha actual", "", { G: "c-win", E: "c-draw", P: "c-loss" }[last]),
+    tile(k, "Racha actual", actualTxt, { G: "c-win", E: "c-draw", P: "c-loss" }[last]),
   ].join("");
   const cls = { G: "win", E: "draw", P: "loss" };
-  const forma = ms.slice(-5).map(m => `<span class="${cls[m.res]}" title="${escAttr(m.gl + "-" + m.gr + " vs " + (m.p.rival || ""))}">${m.res}</span>`).join("");
+  const ult = ms.slice(-5);
+  const formaTxt = m => `${({ G: "Victoria", E: "Empate", P: "Derrota" })[m.res]} ${m.gl}-${m.gr} vs ${m.p.rival || "Rival"} · ${fmtDate(m.p.fecha)} · ${m.tipo}`;
+  const forma = `
+    <div class="adv-forma-lbl">ÚLTIMOS ${ult.length} · DEL MÁS VIEJO AL MÁS RECIENTE</div>
+    <div class="adv-forma">${ult.map((m, i) => `<button type="button" class="${cls[m.res]}" data-i="${i}" aria-label="${escAttr(formaTxt(m))}">${m.res}</button>`).join("")}</div>
+    <div class="adv-forma-info" aria-live="polite">Tocá un resultado para ver el partido</div>`;
 
   // Récords
   const pick = score => ms.slice().sort((a, b) => score(b) - score(a))[0];
@@ -2662,6 +2864,52 @@ function renderAdvancedStats(partidos) {
   const variosAnios = new Set(ms.map(m => m.p.fecha.slice(0, 4))).size > 1;
   const meses = [...groupBy(ms, m => m.p.fecha.slice(0, 7))];
   const normRival = s => { let r = String(s || "Rival").trim().toUpperCase().replace(/\s+/g, " "); if (r === "LA ARMENIA") r = "ARMENIA"; return r; };
+  const MESES_LARGO = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const mesAgg = meses.map(([ym, arr]) => ({
+    ym, a: agg(arr), nOf: arr.filter(oficial).length,
+    lbl: MESES[+ym.slice(5, 7) - 1] + (variosAnios ? " " + ym.slice(2, 4) : ""),
+    largo: MESES_LARGO[+ym.slice(5, 7) - 1] + " " + ym.slice(0, 4),
+  }));
+  const N = mesAgg.length;
+  const cada = Math.ceil(N / 8); // con muchos meses, se rotula uno de cada N
+  const xLabels = `<div class="chart-x" aria-hidden="true">${mesAgg.map((x, i) => `<span>${i % cada === 0 ? esc(x.lbl) : ""}</span>`).join("")}</div>`;
+  const maxPJ = Math.max(...mesAgg.map(x => x.a.pj));
+  const ticksPJ = [...new Set([0, Math.ceil(maxPJ / 2), maxPJ])];
+  const chartRes = `
+    <div class="chart" data-chart="res">
+      <div class="chart-title">Resultados por mes</div>
+      <div class="chart-legend"><span><i class="bg-win"></i>Ganados</span><span><i class="bg-draw"></i>Empatados</span><span><i class="bg-loss"></i>Perdidos</span></div>
+      <div class="chart-plot">
+        ${ticksPJ.map(v => `<div class="chart-grid" style="bottom:${v / maxPJ * 100}%"><span>${v}</span></div>`).join("")}
+        <div class="chart-cols">${mesAgg.map((x, i) => `
+          <button type="button" class="chart-col" data-i="${i}" aria-label="${escAttr(`${x.largo}: ${x.a.g} ganados, ${x.a.e} empatados, ${x.a.p} perdidos`)}">
+            <div class="chart-stack" style="height:${x.a.pj / maxPJ * 100}%">${[["g", "win"], ["e", "draw"], ["p", "loss"]].filter(([k2]) => x.a[k2] > 0).map(([k2, c]) => `<i class="bg-${c}" style="flex:${x.a[k2]}"></i>`).join("")}</div>
+          </button>`).join("")}</div>
+      </div>
+      ${xLabels}
+      <div class="chart-readout" aria-live="polite">Tocá una barra para ver el detalle</div>
+    </div>`;
+  const efPts = mesAgg.map((x, i) => x.a.efect == null ? null : { i, x: (i + .5) / N * 100, y: x.a.efect * 100 });
+  let efPath = "", pen = false;
+  efPts.forEach(pt => { if (!pt) { pen = false; return; } efPath += (pen ? "L" : "M") + pt.x.toFixed(2) + " " + (100 - pt.y).toFixed(2) + " "; pen = true; });
+  const efUlt = efPts.filter(Boolean).pop();
+  const chartEf = soloAmistosos || !efUlt ? "" : `
+    <div class="chart" data-chart="ef">
+      <div class="chart-title">Efectividad por mes (solo oficiales)</div>
+      <div class="chart-plot">
+        ${[0, 50, 100].map(v => `<div class="chart-grid" style="bottom:${v}%"><span>${v}%</span></div>`).join("")}
+        <svg class="chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${efPath.trim()}"/></svg>
+        ${efPts.filter(Boolean).map(pt => `<button type="button" class="chart-dot" data-i="${pt.i}" style="left:${pt.x}%;bottom:${pt.y}%" aria-label="${escAttr(`${mesAgg[pt.i].largo}: ${pct(mesAgg[pt.i].a.efect)}`)}"></button>`).join("")}
+        <span class="chart-endlbl" style="left:${efUlt.x}%;bottom:${efUlt.y}%">${pct(efUlt.y / 100)}</span>
+      </div>
+      ${xLabels}
+      <div class="chart-readout" aria-live="polite">Tocá un punto para ver el detalle</div>
+    </div>`;
+  const readout = {
+    res: x => `${x.largo} · ${x.a.g}G ${x.a.e}E ${x.a.p}P · ${x.a.pj} PJ`,
+    ef:  x => `${x.largo} · ${pct(x.a.efect)} (${x.a.pts} de ${x.nOf * 3} pts)`,
+  };
+
   const rivales = [...groupBy(ms, m => normRival(m.p.rival))].map(([r, arr]) => [r, agg(arr)])
     .sort((a, b) => b[1].pj - a[1].pj || b[1].dg - a[1].dg || a[0].localeCompare(b[0]));
 
@@ -2686,11 +2934,11 @@ function renderAdvancedStats(partidos) {
     };
   });
   const jugCols = [
-    { t: "JUGADOR", v: r => r.name }, { t: "PJ", sort: "pj", v: r => r.pj }, { t: "% PRES.", sort: "pres", v: r => pct(r.pres) },
-    { t: "GOLES", sort: "goles", v: r => r.goles },
-    ...(unTipo ? [] : [{ t: "TORNEO", sort: "torneo", v: r => r.torneo }, { t: "COPA", sort: "copa", v: r => r.copa }, { t: "AMIST.", sort: "amistoso", v: r => r.amistoso }]),
-    { t: "ASIST.", sort: "asist", v: r => r.asist }, { t: "G+A", sort: "ga", v: r => r.ga }, { t: "G/PJ", sort: "gpp", v: r => dec(r.gpp) },
-    { t: "DOBLETES", sort: "dobletes", v: r => r.dobletes }, { t: "HAT-TRICKS", sort: "hattricks", v: r => r.hattricks }, { t: "MVP", sort: "mvp", v: r => r.mvp },
+    { t: "JUGADOR", v: r => r.name }, { t: "PJ", sort: "pj", v: r => r.pj, n: r => r.pj }, { t: "% PRES.", sort: "pres", v: r => pct(r.pres) },
+    { t: "GOLES", sort: "goles", v: r => r.goles, n: r => r.goles },
+    ...(unTipo ? [] : [{ t: "TORNEO", sort: "torneo", v: r => r.torneo, n: r => r.torneo }, { t: "COPA", sort: "copa", v: r => r.copa, n: r => r.copa }, { t: "AMIST.", sort: "amistoso", v: r => r.amistoso, n: r => r.amistoso }]),
+    { t: "ASIST.", sort: "asist", v: r => r.asist, n: r => r.asist }, { t: "G+A", sort: "ga", v: r => r.ga, n: r => r.ga }, { t: "G/PJ", sort: "gpp", v: r => dec(r.gpp) },
+    { t: "DOBLETES", sort: "dobletes", v: r => r.dobletes, n: r => r.dobletes }, { t: "HAT-TRICKS", sort: "hattricks", v: r => r.hattricks, n: r => r.hattricks }, { t: "MVP", sort: "mvp", v: r => r.mvp, n: r => r.mvp },
     { t: "🟨", sort: "amarillas", v: r => r.amarillas }, { t: "🟥", sort: "rojas", v: r => r.rojas }, { t: "RÉCORD", v: r => r.record },
     ...(soloAmistosos ? [] : [{ t: "EFECT.", sort: "efect", v: r => pct(r.efect) }]),
   ];
@@ -2699,34 +2947,74 @@ function renderAdvancedStats(partidos) {
   const sortVal = (r, key) => r[key] == null ? -1 : r[key];
   jug.sort((a, b) => sortVal(b, sortKey) - sortVal(a, sortKey) || b.goles - a.goles || b.pj - a.pj || a.name.localeCompare(b.name));
   const goleadores = jug.filter(r => r.goles > 0).sort((a, b) => b.goles - a.goles || a.name.localeCompare(b.name));
+  const maxCol = jugCols.map(c => c.n ? Math.max(...jug.map(c.n)) : null);
+  const esMejor = (ri, ci) => maxCol[ci] > 0 && jugCols[ci].n(jug[ri]) === maxCol[ci];
 
-  box.innerHTML = `
+  boxR.innerHTML = `
     <div class="stats-section-title">RESUMEN</div>
     <div class="adv-tiles">${tiles}</div>
     <div class="stats-section-title">RACHAS</div>
     <div class="adv-tiles">${rachas}</div>
-    <div class="adv-forma">${forma}</div>
+    ${forma}
     <div class="stats-section-title">RÉCORDS</div>
     <div class="adv-recs">${recs}</div>
     ${unTipo ? "" : `<div class="stats-section-title">POR COMPETENCIA</div>
     <p class="adv-note">Los amistosos no suman puntos.</p>
     ${table([{ t: "COMPETENCIA" }, ...resHeads], comps.map(([c, arr]) => [c, ...resRow(agg(arr))]))}`}
     <div class="stats-section-title">POR MES</div>
+    ${chartRes}
+    ${chartEf}
+    <details class="adv-details"><summary>Ver tabla por mes</summary>
     ${table([{ t: "MES" }, ...resHeads], meses.map(([ym, arr]) => [MESES[+ym.slice(5, 7) - 1] + (variosAnios ? " " + ym.slice(0, 4) : ""), ...resRow(agg(arr))]))}
+    </details>`;
+
+  boxJ.innerHTML = `
     <div class="stats-section-title">GOLEADORES</div>
     ${unTipo
       ? table(["JUGADOR", "GOLES"].map(t => ({ t })), goleadores.map(r => [r.name, r.goles]))
       : table(["JUGADOR", "TOTAL", "TORNEO", "COPA", "AMISTOSO"].map(t => ({ t })), goleadores.map(r => [r.name, r.goles, r.torneo, r.copa, r.amistoso]))}
     <div class="stats-section-title">TABLA DE JUGADORES</div>
     <p class="adv-note">Tocá una columna para ordenar. Récord = resultados con el jugador presente.${soloAmistosos ? "" : " Efect. = solo torneo y copa."}</p>
-    ${table(jugCols.map(c => ({ t: c.t, sort: c.sort })), jug.map(r => jugCols.map(c => c.v(r))), { id: "advPlayerTable", sorted: sortKey })}
+    ${table(jugCols.map(c => ({ t: c.t, sort: c.sort })), jug.map(r => jugCols.map(c => c.v(r))), { id: "advPlayerTable", sorted: sortKey, tall: true, best: esMejor })}
+    <p class="adv-note" style="margin-top:6px">En celeste, el máximo de cada columna.</p>`;
+
+  boxV.innerHTML = `
     <div class="stats-section-title">POR RIVAL</div>
-    ${table(["RIVAL", "PJ", "G", "E", "P", "GF", "GC", "DG"].map(t => ({ t })), rivales.map(([r, a]) => [r, a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg)]))}
-  `;
-  box.querySelectorAll("#advPlayerTable th[data-sort]").forEach(th => th.addEventListener("click", () => {
+    ${table(["RIVAL", "PJ", "G", "E", "P", "GF", "GC", "DG"].map(t => ({ t })), rivales.map(([r, a]) => [r, a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg)]))}`;
+
+  boxJ.querySelectorAll("#advPlayerTable th[data-sort]").forEach(th => th.addEventListener("click", () => {
     advSortKey = th.dataset.sort;
     renderAdvancedStats(partidos);
+    document.querySelector(`#advPlayerTable th[data-sort="${advSortKey}"] .th-sort`)?.focus();
   }));
+
+  // Forma: tocar un resultado muestra el partido
+  const formaInfo = boxR.querySelector(".adv-forma-info");
+  boxR.querySelectorAll(".adv-forma button").forEach(b => b.addEventListener("click", () => {
+    boxR.querySelectorAll(".adv-forma button").forEach(x => x.classList.toggle("active", x === b));
+    formaInfo.textContent = formaTxt(ult[+b.dataset.i]);
+  }));
+
+  // Gráficos: tocar o pasar el mouse muestra el detalle del mes
+  boxR.querySelectorAll(".chart").forEach(ch => {
+    const out = ch.querySelector(".chart-readout"), fmt = readout[ch.dataset.chart];
+    const show = e => {
+      const b = e.target.closest("[data-i]");
+      if (!b || !ch.contains(b)) return;
+      ch.querySelectorAll("[data-i]").forEach(x => x.classList.toggle("active", x === b));
+      out.textContent = fmt(mesAgg[+b.dataset.i]);
+    };
+    ch.addEventListener("click", show);
+    ch.addEventListener("pointerover", show);
+    ch.addEventListener("focusin", show);
+  });
+
+  // Tablas: sombra a la derecha mientras haya columnas sin ver
+  document.querySelectorAll("#statsPanes .adv-table-wrap").forEach(w => {
+    const upd = () => w.parentElement.classList.toggle("has-more", w.scrollWidth - w.clientWidth - w.scrollLeft > 4);
+    w.addEventListener("scroll", upd, { passive: true });
+    requestAnimationFrame(upd);
+  });
 }
 
 // ─── HELPERS ───
@@ -2781,11 +3069,26 @@ window.UI = window.App = {
   onYearChange(year) {
     selectedYear = year;
     Render.stats();
+    statsFade();
   },
 
   onTipoChange(tipo) {
     selectedTipo = tipo;
     Render.stats();
+    statsFade();
+  },
+
+  onStabChange(tab) {
+    selectedStab = tab;
+    document.querySelectorAll("#statsTabs .stats-tab").forEach(b => {
+      const on = b.id === "stab-" + tab;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll("#statsPanes .stab-pane").forEach(p => { p.hidden = p.dataset.stab !== tab; });
+    // Las tablas recién visibles necesitan recalcular su sombra de scroll
+    document.querySelectorAll("#statsPanes .adv-table-wrap").forEach(w => w.dispatchEvent(new Event("scroll")));
+    statsFade();
   },
 
   scrollToFilters() {
