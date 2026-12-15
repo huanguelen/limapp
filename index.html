@@ -1129,6 +1129,31 @@
       justify-content: space-between;
     }
 
+    /* Advanced stats */
+    .adv-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .adv-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; text-align: center; }
+    .adv-tile-val { font-family: "Bebas Neue", sans-serif; font-size: 22px; color: var(--cyan); letter-spacing: 1px; line-height: 1.1; }
+    .adv-tile-lbl { font-size: 8.5px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+    .adv-tile-sub { font-size: 9px; color: var(--text-2); margin-top: 1px; }
+    .adv-note { font-size: 10px; color: var(--text-3); margin: 0 0 8px; }
+    .adv-forma { display: flex; gap: 5px; margin-top: 8px; }
+    .adv-forma span { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: "Bebas Neue", sans-serif; font-size: 13px; color: var(--bg); }
+    .adv-forma .win { background: var(--win); } .adv-forma .draw { background: var(--draw); } .adv-forma .loss { background: var(--loss); }
+    .adv-recs { display: flex; flex-direction: column; gap: 6px; }
+    .adv-rec { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .adv-rec-lbl { font-size: 9px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; }
+    .adv-rec-val { font-size: 13px; color: var(--text); margin-top: 2px; }
+    .adv-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+    .adv-table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .adv-table th, .adv-table td { padding: 6px 7px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+    .adv-table th { font-family: "Bebas Neue", sans-serif; font-size: 11px; letter-spacing: 1px; color: var(--text-3); font-weight: normal; }
+    .adv-table th[data-sort] { cursor: pointer; }
+    .adv-table th.sorted { color: var(--cyan); }
+    .adv-table th:first-child, .adv-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+    .adv-table td { color: var(--text-2); }
+    .adv-table td:first-child { color: var(--text); font-family: "Bebas Neue", sans-serif; font-size: 13px; letter-spacing: 1px; }
+    .adv-table tr:last-child td { border-bottom: none; }
+
     /* Player stat row */
     .player-stat-row {
       display: flex;
@@ -1753,6 +1778,8 @@
     <div class="leader-card"><div class="leader-icon">✅</div><div class="leader-label">MÁS PRESENTE</div><div class="leader-name" id="leadPresente">—</div><div class="leader-value" id="leadPresenteVal">0 partidos</div></div>
   </div>
 
+  <div id="advStats"></div>
+
   <div class="stats-section-title">PARTIDOS <span id="matchRecord" style="color:var(--text-3);font-size:10px;font-family:sans-serif;font-weight:normal;letter-spacing:1px"></span></div>
   <div id="matchHistoryList"><div class="empty-state">📋<br>Sin partidos cargados</div></div>
 
@@ -2280,6 +2307,8 @@ const Render = {
         : "";
     }
 
+    renderAdvancedStats(partidos);
+
     // Match history
     const mh = document.getElementById("matchHistoryList");
     if (!partidos.length) {
@@ -2350,6 +2379,155 @@ const Render = {
       });
   },
 };
+
+// ─── ADVANCED STATS ───
+// Puntos y efectividad: solo TORNEO y COPA (los amistosos no suman).
+let advSortKey = "goles";
+
+function renderAdvancedStats(partidos) {
+  const box = document.getElementById("advStats");
+  if (!box) return;
+  // Solo partidos cargados en la app (con marcador); excluye registros importados con otro formato
+  const ms = partidos
+    .filter(p => p.score_lima != null && p.score_rival != null && /^\d{4}-\d{2}-\d{2}$/.test(p.fecha || ""))
+    .map(p => {
+      const gl = Number(p.score_lima) || 0, gr = Number(p.score_rival) || 0;
+      return { p, gl, gr, tipo: p.tipo || "AMISTOSO", res: gl > gr ? "G" : gl === gr ? "E" : "P" };
+    })
+    .sort((a, b) => a.p.fecha.localeCompare(b.p.fecha));
+  if (!ms.length) { box.innerHTML = ""; return; }
+
+  const oficial = m => m.tipo !== "AMISTOSO";
+  const ptsDe = arr => arr.reduce((s, m) => s + (m.res === "G" ? 3 : m.res === "E" ? 1 : 0), 0);
+  const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+  const dec = v => v.toFixed(2).replace(".", ",");
+  const signed = v => (v > 0 ? "+" : "") + v;
+  const efect = arr => { const of = arr.filter(oficial); return of.length ? ptsDe(of) / (of.length * 3) : null; };
+  const agg = arr => {
+    const g = arr.filter(m => m.res === "G").length, e = arr.filter(m => m.res === "E").length;
+    const gf = arr.reduce((s, m) => s + m.gl, 0), gc = arr.reduce((s, m) => s + m.gr, 0);
+    const of = arr.filter(oficial);
+    return { pj: arr.length, g, e, p: arr.length - g - e, gf, gc, dg: gf - gc,
+             pts: of.length ? ptsDe(of) : null, efect: efect(arr) };
+  };
+  const table = (heads, rows, opts = {}) => `
+    <div class="adv-table-wrap"><table class="adv-table"${opts.id ? ` id="${opts.id}"` : ""}>
+      <thead><tr>${heads.map(h => `<th${h.sort ? ` data-sort="${h.sort}"` : ""}${h.sort && h.sort === opts.sorted ? ' class="sorted"' : ""}>${esc(h.t)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>`;
+  const resHeads = ["PJ", "G", "E", "P", "GF", "GC", "DG", "PTS", "EFECT."].map(t => ({ t }));
+  const resRow = a => [a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg), a.pts == null ? "—" : a.pts, pct(a.efect)];
+  const MESES = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+
+  // Resumen
+  const t = agg(ms);
+  const nOf = ms.filter(oficial).length;
+  const tile = (val, lbl, sub = "") => `<div class="adv-tile"><div class="adv-tile-val">${esc(String(val))}</div><div class="adv-tile-lbl">${esc(lbl)}</div>${sub ? `<div class="adv-tile-sub">${esc(sub)}</div>` : ""}</div>`;
+  const tiles = [
+    tile(t.pj, "Partidos", `${t.g}G ${t.e}E ${t.p}P`),
+    tile(t.pts == null ? "—" : t.pts, "Puntos", `de ${nOf * 3} (oficiales)`),
+    tile(pct(t.efect), "Efectividad", "torneo + copa"),
+    tile(signed(t.dg), "Dif. de gol", `${t.gf} a favor · ${t.gc} en contra`),
+    tile(dec(t.gf / t.pj), "Goles / PJ", "a favor"),
+    tile(dec(t.gc / t.pj), "Goles rec. / PJ", "en contra"),
+    tile(ms.filter(m => m.gr === 0).length, "Vallas invictas"),
+    tile(ms.filter(m => m.gl === 0).length, "Sin marcar"),
+  ].join("");
+
+  // Rachas
+  const maxRun = ok => { let best = 0, cur = 0; ms.forEach(m => { cur = ok(m) ? cur + 1 : 0; best = Math.max(best, cur); }); return best; };
+  const last = ms[ms.length - 1].res;
+  let k = 0; for (let i = ms.length - 1; i >= 0 && ms[i].res === last; i--) k++;
+  const actual = k + " " + ({ G: k > 1 ? "victorias" : "victoria", E: k > 1 ? "empates" : "empate", P: k > 1 ? "derrotas" : "derrota" })[last];
+  const rachas = [
+    tile(maxRun(m => m.res !== "P"), "Invicto (máx.)"),
+    tile(maxRun(m => m.res === "G"), "Victorias seguidas"),
+    tile(maxRun(m => m.res === "P"), "Derrotas seguidas"),
+    tile(maxRun(m => m.res !== "G"), "Sin ganar (máx.)"),
+    tile(maxRun(m => m.gl > 0), "Marcando seguido"),
+    tile(actual, "Racha actual"),
+  ].join("");
+  const cls = { G: "win", E: "draw", P: "loss" };
+  const forma = ms.slice(-5).map(m => `<span class="${cls[m.res]}" title="${escAttr(m.gl + "-" + m.gr + " vs " + (m.p.rival || ""))}">${m.res}</span>`).join("");
+
+  // Récords
+  const pick = score => ms.slice().sort((a, b) => score(b) - score(a))[0];
+  const fmtM = m => `${m.gl}-${m.gr} vs ${m.p.rival || "Rival"} · ${fmtDate(m.p.fecha)} · ${m.tipo}`;
+  const presentes = m => Object.values(m.p.stats || {}).filter(s => s && s.presente).length;
+  const mp = pick(presentes);
+  const recs = [
+    ["Mayor goleada a favor", fmtM(pick(m => m.gl - m.gr + m.gl / 100))],
+    ["Mayor goleada en contra", fmtM(pick(m => m.gr - m.gl + m.gr / 100))],
+    ["Partido con más goles", fmtM(pick(m => m.gl + m.gr))],
+    ["Más jugadores presentes", presentes(mp) + " jugadores · " + fmtM(mp)],
+  ].map(([l, v]) => `<div class="adv-rec"><div class="adv-rec-lbl">${esc(l)}</div><div class="adv-rec-val">${esc(v)}</div></div>`).join("");
+
+  // Por competencia / mes / rival
+  const groupBy = (arr, key) => { const g = new Map(); arr.forEach(m => { const kk = key(m); if (!g.has(kk)) g.set(kk, []); g.get(kk).push(m); }); return g; };
+  const comps = [...groupBy(ms, m => m.tipo)].sort((a, b) => b[1].length - a[1].length);
+  const variosAnios = new Set(ms.map(m => m.p.fecha.slice(0, 4))).size > 1;
+  const meses = [...groupBy(ms, m => m.p.fecha.slice(0, 7))];
+  const normRival = s => { let r = String(s || "Rival").trim().toUpperCase().replace(/\s+/g, " "); if (r === "LA ARMENIA") r = "ARMENIA"; return r; };
+  const rivales = [...groupBy(ms, m => normRival(m.p.rival))].map(([r, arr]) => [r, agg(arr)])
+    .sort((a, b) => b[1].pj - a[1].pj || b[1].dg - a[1].dg || a[0].localeCompare(b[0]));
+
+  // Jugadores
+  const jug = PLAYERS.map(({ name }) => {
+    const filas = ms.map(m => ({ m, s: (m.p.stats || {})[name] })).filter(x => x.s);
+    const pres = filas.filter(x => x.s.presente);
+    const n = (x, f) => Number(x.s[f]) || 0;
+    const sum = (arr, f) => arr.reduce((s, x) => s + n(x, f), 0);
+    const goles = sum(filas, "goles"), asist = sum(filas, "asistencias");
+    const golesEn = tipo => sum(filas.filter(x => x.m.tipo === tipo), "goles");
+    const a = agg(pres.map(x => x.m));
+    return {
+      name, pj: pres.length, pres: ms.length ? pres.length / ms.length : 0,
+      goles, torneo: golesEn("TORNEO"), copa: golesEn("COPA"), amistoso: golesEn("AMISTOSO"),
+      asist, ga: goles + asist, gpp: pres.length ? goles / pres.length : 0,
+      dobletes: filas.filter(x => n(x, "goles") === 2).length,
+      hattricks: filas.filter(x => n(x, "goles") >= 3).length,
+      mvp: filas.filter(x => x.s.mvp).length,
+      amarillas: sum(filas, "amarillas"), rojas: sum(filas, "rojas"),
+      record: `${a.g}-${a.e}-${a.p}`, efect: a.efect,
+    };
+  });
+  const sortVal = (r, key) => r[key] == null ? -1 : r[key];
+  jug.sort((a, b) => sortVal(b, advSortKey) - sortVal(a, advSortKey) || b.goles - a.goles || b.pj - a.pj || a.name.localeCompare(b.name));
+  const goleadores = jug.filter(r => r.goles > 0).sort((a, b) => b.goles - a.goles || a.name.localeCompare(b.name));
+
+  box.innerHTML = `
+    <div class="stats-section-title">RESUMEN</div>
+    <div class="adv-tiles">${tiles}</div>
+    <div class="stats-section-title">RACHAS</div>
+    <div class="adv-tiles">${rachas}</div>
+    <div class="adv-forma">${forma}</div>
+    <div class="stats-section-title">RÉCORDS</div>
+    <div class="adv-recs">${recs}</div>
+    <div class="stats-section-title">POR COMPETENCIA</div>
+    <p class="adv-note">Los amistosos no suman puntos.</p>
+    ${table([{ t: "COMPETENCIA" }, ...resHeads], comps.map(([c, arr]) => [c, ...resRow(agg(arr))]))}
+    <div class="stats-section-title">POR MES</div>
+    ${table([{ t: "MES" }, ...resHeads], meses.map(([ym, arr]) => [MESES[+ym.slice(5, 7) - 1] + (variosAnios ? " " + ym.slice(0, 4) : ""), ...resRow(agg(arr))]))}
+    <div class="stats-section-title">GOLEADORES</div>
+    ${table(["JUGADOR", "TOTAL", "TORNEO", "COPA", "AMISTOSO"].map(t => ({ t })), goleadores.map(r => [r.name, r.goles, r.torneo, r.copa, r.amistoso]))}
+    <div class="stats-section-title">TABLA DE JUGADORES</div>
+    <p class="adv-note">Tocá una columna para ordenar. Récord = resultados con el jugador presente. Efect. = solo torneo y copa.</p>
+    ${table([
+      { t: "JUGADOR" }, { t: "PJ", sort: "pj" }, { t: "% PRES.", sort: "pres" }, { t: "GOLES", sort: "goles" },
+      { t: "TORNEO", sort: "torneo" }, { t: "COPA", sort: "copa" }, { t: "AMIST.", sort: "amistoso" },
+      { t: "ASIST.", sort: "asist" }, { t: "G+A", sort: "ga" }, { t: "G/PJ", sort: "gpp" },
+      { t: "DOBLETES", sort: "dobletes" }, { t: "HAT-TRICKS", sort: "hattricks" }, { t: "MVP", sort: "mvp" },
+      { t: "🟨", sort: "amarillas" }, { t: "🟥", sort: "rojas" }, { t: "RÉCORD" }, { t: "EFECT.", sort: "efect" },
+    ], jug.map(r => [r.name, r.pj, pct(r.pres), r.goles, r.torneo, r.copa, r.amistoso, r.asist, r.ga, dec(r.gpp),
+      r.dobletes, r.hattricks, r.mvp, r.amarillas, r.rojas, r.record, pct(r.efect)]), { id: "advPlayerTable", sorted: advSortKey })}
+    <div class="stats-section-title">POR RIVAL</div>
+    ${table(["RIVAL", "PJ", "G", "E", "P", "GF", "GC", "DG"].map(t => ({ t })), rivales.map(([r, a]) => [r, a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg)]))}
+  `;
+  box.querySelectorAll("#advPlayerTable th[data-sort]").forEach(th => th.addEventListener("click", () => {
+    advSortKey = th.dataset.sort;
+    renderAdvancedStats(partidos);
+  }));
+}
 
 // ─── HELPERS ───
 function fmtDate(iso) {
