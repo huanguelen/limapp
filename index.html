@@ -64,6 +64,11 @@
 
       /* Spacing */
       --nav-h:       72px; /* Opción E: floating islands */
+
+      /* Tarjetas destacadas (líderes, detalle) */
+      --card-grad-a:   #0d1225;
+      --card-grad-b:   #141b38;
+      --border-accent: #1e3060;
     }
 
     /* ── Reset ── */
@@ -999,13 +1004,13 @@
        SCREENS
     ═══════════════════════════════════════════ */
     #screenFormacion { display: block; }
-    #screenStats { display: none; padding: 12px; }
+    #screenStats { display: none; padding: 12px; max-width: 760px; margin: 0 auto; }
     #screenStats.visible { display: block; }
 
     /* ═══════════════════════════════════════════
        STATS SCREEN
     ═══════════════════════════════════════════ */
-    .stats-header { text-align: center; margin-bottom: 14px; }
+    .stats-header { margin-bottom: 14px; }
     .stats-title {
       font-family: "Bebas Neue", sans-serif;
       font-size: 24px;
@@ -1014,37 +1019,116 @@
     }
     .stats-season { font-size: 11px; color: var(--text-3); letter-spacing: 1.5px; margin-top: 2px; font-family: "Inter", system-ui, sans-serif; }
 
-    /* ── Year Selector Pills ── */
+    /* ── Filtros (temporada / competencia) ── */
+    .filter-group { margin-top: 10px; }
+    .filter-label {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--text-3);
+      margin-bottom: 2px;
+    }
     .year-selector {
       display: flex;
-      gap: 6px;
-      padding: 8px 16px 4px;
+      gap: 2px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
     .year-selector::-webkit-scrollbar { display: none; }
+    /* Zona táctil de 44px; el chip visible es el <span> interior */
     .year-pill {
+      min-height: 44px;
+      padding: 0 2px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .year-pill span {
       font-family: 'Bebas Neue', sans-serif;
-      font-size: 13px;
+      font-size: 15px;
       letter-spacing: 1.5px;
       padding: 6px 14px;
       border-radius: 20px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-3);
-      cursor: pointer;
+      border: 1px solid var(--border-2);
+      color: var(--text-2);
       white-space: nowrap;
-      transition: all 0.2s ease;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
+      transition: background .2s, color .2s, border-color .2s;
     }
-    .year-pill.active {
+    .year-pill.active span {
       background: var(--cyan);
       color: var(--bg);
       border-color: var(--cyan);
     }
+    .seg-control {
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 12px;
+    }
+    .seg-btn {
+      flex: 1;
+      min-height: 44px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      color: var(--text-2);
+      background: none;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .seg-btn.active { background: var(--cyan); color: var(--bg); }
+    .year-pill:focus-visible span, .seg-btn:focus-visible, .filter-context:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* Barra fija con el filtro activo (aparece al scrollear) */
+    .filter-context {
+      position: fixed;
+      top: var(--safe-top);
+      left: 50%;
+      transform: translate(-50%, -120%);
+      z-index: 45;
+      width: min(736px, calc(100% - 24px));
+      margin-top: 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: rgba(17,20,38,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0,174,239,.35);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.45);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+    .filter-context.visible { transform: translate(-50%, 0); }
+    .filter-context-edit { font-size: 13px; color: var(--cyan); }
+    @media (prefers-reduced-motion: reduce) {
+      .filter-context { transition: none; }
+    }
+
+    /* Colores semánticos */
+    .c-win  { color: var(--win)  !important; }
+    .c-draw { color: var(--draw) !important; }
+    .c-loss { color: var(--loss) !important; }
 
     /* DT action bar */
     .dt-stats-bar { display: none; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
@@ -1083,11 +1167,13 @@
     /* Leaderboard */
     .leaders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
     .leader-card {
-      background: linear-gradient(135deg, #0d1225, #141b38);
-      border: 1px solid #1e3060;
+      background: linear-gradient(135deg, var(--card-grad-a), var(--card-grad-b));
+      border: 1px solid var(--border-accent);
       border-radius: 10px;
-      padding: 12px 10px;
-      text-align: center;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       position: relative;
       overflow: hidden;
       transition: border-color .2s;
@@ -1100,53 +1186,86 @@
       background: radial-gradient(circle, rgba(0,174,239,.08), transparent);
       border-radius: 50%;
     }
+    .leader-media { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
     .leader-photo {
-      width: 42px; height: 42px;
+      width: 52px; height: 52px;
       border-radius: 50%;
       object-fit: cover;
       object-position: top;
       border: 2px solid var(--cyan);
       display: block;
-      margin: 0 auto 4px;
       box-shadow: 0 0 10px rgba(0,174,239,.3);
     }
-    .leader-icon { font-size: 22px; margin-bottom: 4px; }
-    .leader-label { font-size: 9px; color: var(--text-3); letter-spacing: 2px; font-family: "Bebas Neue", sans-serif; }
-    .leader-name { font-family: "Bebas Neue", sans-serif; font-size: 17px; color: var(--cyan); letter-spacing: 2px; margin: 2px 0 1px; }
-    .leader-value { font-size: 10px; color: var(--text-2); }
+    /* Ícono: solo si no hay foto; con foto pasa a ser un badge en la esquina */
+    .leader-icon {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--border-2);
+      color: var(--cyan);
+    }
+    .leader-icon svg { width: 24px; height: 24px; }
+    .leader-photo:not([style*="none"]) + .leader-icon {
+      inset: auto -2px -2px auto;
+      width: 22px; height: 22px;
+      background: var(--bg);
+      border-color: var(--cyan);
+    }
+    .leader-photo:not([style*="none"]) + .leader-icon svg { width: 13px; height: 13px; }
+    .leader-info { flex: 1; min-width: 0; }
+    .leader-label { font-size: 11px; color: var(--text-3); letter-spacing: 1.5px; font-family: "Inter", system-ui, sans-serif; font-weight: 600; }
+    .leader-name { font-family: "Bebas Neue", sans-serif; font-size: 20px; color: var(--text); letter-spacing: 1.5px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .leader-value { text-align: right; flex-shrink: 0; line-height: 1; }
+    .leader-value b { display: block; font-family: "Bebas Neue", sans-serif; font-weight: normal; font-size: 34px; color: var(--cyan); }
+    .leader-value small { font-size: 12px; color: var(--text-2); }
+    .leader-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Celular: foto + número arriba, etiqueta + nombre abajo (en 2 columnas no entra en una línea) */
+    @media (max-width: 519px) {
+      .leader-card {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas: "media value" "info info";
+        row-gap: 8px;
+      }
+      .leader-media { grid-area: media; }
+      .leader-value { grid-area: value; }
+      .leader-info  { grid-area: info; }
+    }
 
     /* Stats section title */
     .stats-section-title {
       font-family: "Bebas Neue", sans-serif;
-      font-size: 13px;
-      color: var(--text-3);
+      font-size: 15px;
+      color: var(--text-2);
       letter-spacing: 3px;
-      margin: 14px 0 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      margin: 24px 0 10px;
+      padding-left: 8px;
+      border-left: 3px solid var(--cyan);
+      line-height: 1.2;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
     /* Advanced stats */
-    .adv-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .adv-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; text-align: center; }
-    .adv-tile-val { font-family: "Bebas Neue", sans-serif; font-size: 22px; color: var(--cyan); letter-spacing: 1px; line-height: 1.1; }
-    .adv-tile-lbl { font-size: 8.5px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
-    .adv-tile-sub { font-size: 9px; color: var(--text-2); margin-top: 1px; }
-    .adv-note { font-size: 10px; color: var(--text-3); margin: 0 0 8px; }
+    .adv-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+    .adv-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; text-align: center; }
+    .adv-tile-val { font-family: "Bebas Neue", sans-serif; font-size: 26px; color: var(--cyan); letter-spacing: 1px; line-height: 1.1; }
+    .adv-tile-lbl { font-size: 11px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
+    .adv-tile-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+    .adv-note { font-size: 12px; color: var(--text-3); margin: 0 0 8px; }
     .adv-forma { display: flex; gap: 5px; margin-top: 8px; }
     .adv-forma span { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: "Bebas Neue", sans-serif; font-size: 13px; color: var(--bg); }
     .adv-forma .win { background: var(--win); } .adv-forma .draw { background: var(--draw); } .adv-forma .loss { background: var(--loss); }
     .adv-recs { display: flex; flex-direction: column; gap: 6px; }
     .adv-rec { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
-    .adv-rec-lbl { font-size: 9px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; }
+    .adv-rec-lbl { font-size: 11px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; }
     .adv-rec-val { font-size: 13px; color: var(--text); margin-top: 2px; }
     .adv-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
     .adv-table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
     .adv-table th, .adv-table td { padding: 6px 7px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
-    .adv-table th { font-family: "Bebas Neue", sans-serif; font-size: 11px; letter-spacing: 1px; color: var(--text-3); font-weight: normal; }
+    .adv-table th { font-family: "Bebas Neue", sans-serif; font-size: 13px; letter-spacing: 1px; color: var(--text-3); font-weight: normal; }
     .adv-table th[data-sort] { cursor: pointer; }
     .adv-table th.sorted { color: var(--cyan); }
     .adv-table th:first-child, .adv-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
@@ -1171,11 +1290,11 @@
     .player-stat-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; border: 1.5px solid var(--border-2); flex-shrink: 0; }
     .player-stat-info { flex: 1; min-width: 0; }
     .player-stat-name { font-family: "Bebas Neue", sans-serif; font-size: 15px; color: var(--text); letter-spacing: 2px; }
-    .player-stat-pos { font-size: 9.5px; color: var(--text-3); letter-spacing: 1px; margin-top: 1px; }
+    .player-stat-pos { font-size: 11px; color: var(--text-3); letter-spacing: 1px; margin-top: 1px; }
     .player-stat-badges { display: flex; gap: 5px; flex-wrap: wrap; }
     .stat-badge {
       display: flex; align-items: center; gap: 3px;
-      font-size: 10.5px; font-weight: 700;
+      font-size: 11.5px; font-weight: 700;
       color: var(--text-2);
       background: var(--surface-2);
       border: 1px solid var(--border-2);
@@ -1270,8 +1389,8 @@
     .pd-top-cell {
       display: flex; align-items: center; justify-content: center; gap: 12px;
       padding: 12px; margin-bottom: 4px; grid-column: 1 / -1;
-      background: linear-gradient(135deg, #0d1225, #141b38);
-      border: 1px solid #1e3060;
+      background: linear-gradient(135deg, var(--card-grad-a), var(--card-grad-b));
+      border: 1px solid var(--border-accent);
       border-radius: 10px;
     }
     .stat-cell-icon { font-size: 18px; margin-bottom: 3px; }
@@ -1763,9 +1882,20 @@
 <div id="screenStats">
   <div class="stats-header">
     <div class="stats-title">⚽ ESTADÍSTICAS</div>
-    <div class="year-selector" id="yearSelector"></div>
-    <div class="year-selector" id="tipoSelector"></div>
+    <div id="statsFilters">
+      <div class="filter-group">
+        <div class="filter-label" id="lblTemporada">TEMPORADA</div>
+        <div class="year-selector" id="yearSelector" role="group" aria-labelledby="lblTemporada"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label" id="lblCompetencia">COMPETENCIA</div>
+        <div class="seg-control" id="tipoSelector" role="group" aria-labelledby="lblCompetencia"></div>
+      </div>
+    </div>
   </div>
+  <button class="filter-context" id="filterContext" aria-hidden="true" tabindex="-1" onclick="UI.scrollToFilters()">
+    <span id="filterContextText"></span><span class="filter-context-edit">CAMBIAR ▴</span>
+  </button>
 
   <div class="dt-stats-bar" id="dtStatsBar">
     <button class="btn-new-match" onclick="UI.openNewMatch()">+ CARGAR PARTIDO</button>
@@ -1773,15 +1903,31 @@
   </div>
 
   <div class="leaders-grid" id="leadersGrid">
-    <div class="leader-card"><div class="leader-icon">⚽</div><div class="leader-label">GOLEADOR</div><div class="leader-name" id="leadGoles">—</div><div class="leader-value" id="leadGolesVal">0 goles</div></div>
-    <div class="leader-card"><div class="leader-icon">🅰️</div><div class="leader-label">PASES GOL</div><div class="leader-name" id="leadAsist">—</div><div class="leader-value" id="leadAsistVal">0 asist.</div></div>
-    <div class="leader-card"><div class="leader-icon">⭐</div><div class="leader-label">MÁS MVPs</div><div class="leader-name" id="leadMvp">—</div><div class="leader-value" id="leadMvpVal">0 MVPs</div></div>
-    <div class="leader-card"><div class="leader-icon">✅</div><div class="leader-label">MÁS PRESENTE</div><div class="leader-name" id="leadPresente">—</div><div class="leader-value" id="leadPresenteVal">0 partidos</div></div>
+    <div class="leader-card">
+      <div class="leader-media"><span class="leader-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5h-5.4l-1.6-5z"/><path d="M12 3v4.5M20.6 9.4l-4.3 1.2M17.3 19.3l-2.6-3.7M6.7 19.3l2.6-3.7M3.4 9.4l4.3 1.2"/></svg></span></div>
+      <div class="leader-info"><div class="leader-label">GOLEADOR</div><div class="leader-name" id="leadGoles">—</div></div>
+      <div class="leader-value" id="leadGolesVal"></div>
+    </div>
+    <div class="leader-card">
+      <div class="leader-media"><span class="leader-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><path d="M7 16.5C11 13 14 10 19 6"/><path d="M14 5.5L19 6l-.5 5"/></svg></span></div>
+      <div class="leader-info"><div class="leader-label">PASES GOL</div><div class="leader-name" id="leadAsist">—</div></div>
+      <div class="leader-value" id="leadAsistVal"></div>
+    </div>
+    <div class="leader-card">
+      <div class="leader-media"><span class="leader-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></span></div>
+      <div class="leader-info"><div class="leader-label">MÁS MVPs</div><div class="leader-name" id="leadMvp">—</div></div>
+      <div class="leader-value" id="leadMvpVal"></div>
+    </div>
+    <div class="leader-card">
+      <div class="leader-media"><span class="leader-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15.5l2.3 2.2 4.7-4.7"/></svg></span></div>
+      <div class="leader-info"><div class="leader-label">MÁS PRESENTE</div><div class="leader-name" id="leadPresente">—</div></div>
+      <div class="leader-value" id="leadPresenteVal"></div>
+    </div>
   </div>
 
   <div id="advStats"></div>
 
-  <div class="stats-section-title">PARTIDOS <span id="matchRecord" style="color:var(--text-3);font-size:10px;font-family:sans-serif;font-weight:normal;letter-spacing:1px"></span></div>
+  <div class="stats-section-title">PARTIDOS <span id="matchRecord" style="color:var(--text-3);font-size:12px;font-family:sans-serif;font-weight:normal;letter-spacing:1px"></span></div>
   <div id="matchHistoryList"><div class="empty-state">📋<br>Sin partidos cargados</div></div>
 
   <div class="stats-section-title" style="margin-top:20px">PLANTEL</div>
@@ -2123,18 +2269,41 @@ function renderYearSelector() {
   const container = document.getElementById('yearSelector');
   if (!container) return;
   const years = getAvailableYears();
-  const options = ['TODOS', ...years];
-  container.innerHTML = options.map(opt => {
-    const isActive = (opt === 'TODOS' && !selectedYear) || opt === selectedYear;
-    return `<button class="year-pill${isActive ? ' active' : ''}" onclick="UI.onYearChange('${opt}')">${opt}</button>`;
+  const options = [[null, 'TODAS'], ...years.map(y => [y, y])];
+  container.innerHTML = options.map(([val, lbl]) => {
+    const isActive = selectedYear === val;
+    return `<button class="year-pill${isActive ? ' active' : ''}" aria-pressed="${isActive}" onclick="UI.onYearChange(${val ? `'${val}'` : 'null'})"><span>${lbl}</span></button>`;
   }).join('');
 
   const tipoBox = document.getElementById('tipoSelector');
   if (!tipoBox) return;
-  const tipos = [[null, 'TODO'], ['TORNEO', 'TORNEO'], ['COPA', 'COPAS'], ['AMISTOSO', 'AMISTOSOS']];
-  tipoBox.innerHTML = tipos.map(([val, lbl]) =>
-    `<button class="year-pill${selectedTipo === val ? ' active' : ''}" onclick="UI.onTipoChange(${val ? `'${val}'` : 'null'})">${lbl}</button>`
-  ).join('');
+  tipoBox.innerHTML = TIPO_OPCIONES.map(([val, lbl]) => {
+    const isActive = selectedTipo === val;
+    return `<button class="seg-btn${isActive ? ' active' : ''}" aria-pressed="${isActive}" onclick="UI.onTipoChange(${val ? `'${val}'` : 'null'})">${lbl}</button>`;
+  }).join('');
+
+  const ctx = document.getElementById('filterContextText');
+  if (ctx) ctx.textContent = (selectedYear || 'TODAS LAS TEMPORADAS') + ' · ' +
+    TIPO_OPCIONES.find(([v]) => v === selectedTipo)[1].replace(/^TODAS$/, 'TODAS LAS COMPETENCIAS');
+  initFilterContext();
+}
+
+const TIPO_OPCIONES = [[null, 'TODAS'], ['TORNEO', 'TORNEO'], ['COPA', 'COPAS'], ['AMISTOSO', 'AMISTOSOS']];
+
+// Muestra la barra fija con el filtro activo cuando los filtros salen de pantalla
+let filterObserver = null;
+function initFilterContext() {
+  if (filterObserver || !('IntersectionObserver' in window)) return;
+  const filters = document.getElementById('statsFilters');
+  const bar = document.getElementById('filterContext');
+  if (!filters || !bar) return;
+  filterObserver = new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    bar.classList.toggle('visible', show);
+    bar.setAttribute('aria-hidden', String(!show));
+    bar.tabIndex = show ? 0 : -1;
+  });
+  filterObserver.observe(filters);
 }
 
 // Partidos sin tipo se consideran AMISTOSO (mismo criterio que el resto de la app)
@@ -2290,7 +2459,7 @@ const Render = {
     };
     const setCard = (nameId, valId, suffix, data) => {
       document.getElementById(nameId).textContent = data.name;
-      document.getElementById(valId).textContent  = data.val + " " + suffix;
+      document.getElementById(valId).innerHTML = `<b>${data.val}</b><small>${esc(suffix)}</small>`;
       const card = document.getElementById(nameId).closest(".leader-card");
       if (!card) return;
       let photo = card.querySelector(".leader-photo");
@@ -2298,8 +2467,10 @@ const Render = {
         if (!photo) {
           photo = document.createElement("img");
           photo.className = "leader-photo";
+          photo.alt = "";
           photo.onerror = function() { this.style.display = "none"; };
-          card.insertBefore(photo, card.firstChild);
+          const media = card.querySelector(".leader-media");
+          media.insertBefore(photo, media.firstChild);
         }
         photo.src = "/images/" + data.name.toLowerCase() + ".jpg";
         photo.style.display = "";
@@ -2429,19 +2600,28 @@ function renderAdvancedStats(partidos) {
       <thead><tr>${heads.map(h => `<th${h.sort ? ` data-sort="${h.sort}"` : ""}${h.sort && h.sort === opts.sorted ? ' class="sorted"' : ""}>${esc(h.t)}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>`;
-  const resHeads = ["PJ", "G", "E", "P", "GF", "GC", "DG", "PTS", "EFECT."].map(t => ({ t }));
-  const resRow = a => [a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg), a.pts == null ? "—" : a.pts, pct(a.efect)];
+  // Adaptación al filtro de competencia: con AMISTOSOS no hay puntos; con un solo tipo, el desglose por tipo sobra
+  const soloAmistosos = selectedTipo === "AMISTOSO";
+  const unTipo = !!selectedTipo;
+  const resHeads = ["PJ", "G", "E", "P", "GF", "GC", "DG", ...(soloAmistosos ? [] : ["PTS", "EFECT."])].map(t => ({ t }));
+  const resRow = a => [a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg), ...(soloAmistosos ? [] : [a.pts == null ? "—" : a.pts, pct(a.efect)])];
+  const tonoSigno = v => v > 0 ? "c-win" : v < 0 ? "c-loss" : "";
+  const tonoEfect = v => v == null ? "" : v >= 0.5 ? "c-win" : v >= 0.34 ? "c-draw" : "c-loss";
+  const gepHtml = a => `<span class="c-win">${a.g}G</span> <span class="c-draw">${a.e}E</span> <span class="c-loss">${a.p}P</span>`;
   const MESES = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
 
   // Resumen
   const t = agg(ms);
   const nOf = ms.filter(oficial).length;
-  const tile = (val, lbl, sub = "") => `<div class="adv-tile"><div class="adv-tile-val">${esc(String(val))}</div><div class="adv-tile-lbl">${esc(lbl)}</div>${sub ? `<div class="adv-tile-sub">${esc(sub)}</div>` : ""}</div>`;
+  // tile(valor, etiqueta, sub, tono, subHtml): sub se escapa; subHtml es HTML armado internamente
+  const tile = (val, lbl, sub = "", tono = "", subHtml = "") => `<div class="adv-tile"><div class="adv-tile-val ${tono}">${esc(String(val))}</div><div class="adv-tile-lbl">${esc(lbl)}</div>${subHtml ? `<div class="adv-tile-sub">${subHtml}</div>` : sub ? `<div class="adv-tile-sub">${esc(sub)}</div>` : ""}</div>`;
   const tiles = [
-    tile(t.pj, "Partidos", `${t.g}G ${t.e}E ${t.p}P`),
-    tile(t.pts == null ? "—" : t.pts, "Puntos", `de ${nOf * 3} (oficiales)`),
-    tile(pct(t.efect), "Efectividad", "torneo + copa"),
-    tile(signed(t.dg), "Dif. de gol", `${t.gf} a favor · ${t.gc} en contra`),
+    tile(t.pj, "Partidos", "", "", gepHtml(t)),
+    ...(soloAmistosos ? [] : [
+      tile(t.pts == null ? "—" : t.pts, "Puntos", `de ${nOf * 3} (oficiales)`),
+      tile(pct(t.efect), "Efectividad", selectedTipo ? selectedTipo.toLowerCase() : "torneo + copa", tonoEfect(t.efect)),
+    ]),
+    tile(signed(t.dg), "Dif. de gol", `${t.gf} a favor · ${t.gc} en contra`, tonoSigno(t.dg)),
     tile(dec(t.gf / t.pj), "Goles / PJ", "a favor"),
     tile(dec(t.gc / t.pj), "Goles rec. / PJ", "en contra"),
     tile(ms.filter(m => m.gr === 0).length, "Vallas invictas"),
@@ -2454,12 +2634,12 @@ function renderAdvancedStats(partidos) {
   let k = 0; for (let i = ms.length - 1; i >= 0 && ms[i].res === last; i--) k++;
   const actual = k + " " + ({ G: k > 1 ? "victorias" : "victoria", E: k > 1 ? "empates" : "empate", P: k > 1 ? "derrotas" : "derrota" })[last];
   const rachas = [
-    tile(maxRun(m => m.res !== "P"), "Invicto (máx.)"),
-    tile(maxRun(m => m.res === "G"), "Victorias seguidas"),
-    tile(maxRun(m => m.res === "P"), "Derrotas seguidas"),
-    tile(maxRun(m => m.res !== "G"), "Sin ganar (máx.)"),
+    tile(maxRun(m => m.res !== "P"), "Invicto (máx.)", "", "c-win"),
+    tile(maxRun(m => m.res === "G"), "Victorias seguidas", "", "c-win"),
+    tile(maxRun(m => m.res === "P"), "Derrotas seguidas", "", "c-loss"),
+    tile(maxRun(m => m.res !== "G"), "Sin ganar (máx.)", "", "c-loss"),
     tile(maxRun(m => m.gl > 0), "Marcando seguido"),
-    tile(actual, "Racha actual"),
+    tile(actual, "Racha actual", "", { G: "c-win", E: "c-draw", P: "c-loss" }[last]),
   ].join("");
   const cls = { G: "win", E: "draw", P: "loss" };
   const forma = ms.slice(-5).map(m => `<span class="${cls[m.res]}" title="${escAttr(m.gl + "-" + m.gr + " vs " + (m.p.rival || ""))}">${m.res}</span>`).join("");
@@ -2505,8 +2685,19 @@ function renderAdvancedStats(partidos) {
       record: `${a.g}-${a.e}-${a.p}`, efect: a.efect,
     };
   });
+  const jugCols = [
+    { t: "JUGADOR", v: r => r.name }, { t: "PJ", sort: "pj", v: r => r.pj }, { t: "% PRES.", sort: "pres", v: r => pct(r.pres) },
+    { t: "GOLES", sort: "goles", v: r => r.goles },
+    ...(unTipo ? [] : [{ t: "TORNEO", sort: "torneo", v: r => r.torneo }, { t: "COPA", sort: "copa", v: r => r.copa }, { t: "AMIST.", sort: "amistoso", v: r => r.amistoso }]),
+    { t: "ASIST.", sort: "asist", v: r => r.asist }, { t: "G+A", sort: "ga", v: r => r.ga }, { t: "G/PJ", sort: "gpp", v: r => dec(r.gpp) },
+    { t: "DOBLETES", sort: "dobletes", v: r => r.dobletes }, { t: "HAT-TRICKS", sort: "hattricks", v: r => r.hattricks }, { t: "MVP", sort: "mvp", v: r => r.mvp },
+    { t: "🟨", sort: "amarillas", v: r => r.amarillas }, { t: "🟥", sort: "rojas", v: r => r.rojas }, { t: "RÉCORD", v: r => r.record },
+    ...(soloAmistosos ? [] : [{ t: "EFECT.", sort: "efect", v: r => pct(r.efect) }]),
+  ];
+  // Si la columna elegida quedó oculta por el filtro, se ordena por goles (sin perder la elección)
+  const sortKey = jugCols.some(c => c.sort === advSortKey) ? advSortKey : "goles";
   const sortVal = (r, key) => r[key] == null ? -1 : r[key];
-  jug.sort((a, b) => sortVal(b, advSortKey) - sortVal(a, advSortKey) || b.goles - a.goles || b.pj - a.pj || a.name.localeCompare(b.name));
+  jug.sort((a, b) => sortVal(b, sortKey) - sortVal(a, sortKey) || b.goles - a.goles || b.pj - a.pj || a.name.localeCompare(b.name));
   const goleadores = jug.filter(r => r.goles > 0).sort((a, b) => b.goles - a.goles || a.name.localeCompare(b.name));
 
   box.innerHTML = `
@@ -2517,23 +2708,18 @@ function renderAdvancedStats(partidos) {
     <div class="adv-forma">${forma}</div>
     <div class="stats-section-title">RÉCORDS</div>
     <div class="adv-recs">${recs}</div>
-    <div class="stats-section-title">POR COMPETENCIA</div>
+    ${unTipo ? "" : `<div class="stats-section-title">POR COMPETENCIA</div>
     <p class="adv-note">Los amistosos no suman puntos.</p>
-    ${table([{ t: "COMPETENCIA" }, ...resHeads], comps.map(([c, arr]) => [c, ...resRow(agg(arr))]))}
+    ${table([{ t: "COMPETENCIA" }, ...resHeads], comps.map(([c, arr]) => [c, ...resRow(agg(arr))]))}`}
     <div class="stats-section-title">POR MES</div>
     ${table([{ t: "MES" }, ...resHeads], meses.map(([ym, arr]) => [MESES[+ym.slice(5, 7) - 1] + (variosAnios ? " " + ym.slice(0, 4) : ""), ...resRow(agg(arr))]))}
     <div class="stats-section-title">GOLEADORES</div>
-    ${table(["JUGADOR", "TOTAL", "TORNEO", "COPA", "AMISTOSO"].map(t => ({ t })), goleadores.map(r => [r.name, r.goles, r.torneo, r.copa, r.amistoso]))}
+    ${unTipo
+      ? table(["JUGADOR", "GOLES"].map(t => ({ t })), goleadores.map(r => [r.name, r.goles]))
+      : table(["JUGADOR", "TOTAL", "TORNEO", "COPA", "AMISTOSO"].map(t => ({ t })), goleadores.map(r => [r.name, r.goles, r.torneo, r.copa, r.amistoso]))}
     <div class="stats-section-title">TABLA DE JUGADORES</div>
-    <p class="adv-note">Tocá una columna para ordenar. Récord = resultados con el jugador presente. Efect. = solo torneo y copa.</p>
-    ${table([
-      { t: "JUGADOR" }, { t: "PJ", sort: "pj" }, { t: "% PRES.", sort: "pres" }, { t: "GOLES", sort: "goles" },
-      { t: "TORNEO", sort: "torneo" }, { t: "COPA", sort: "copa" }, { t: "AMIST.", sort: "amistoso" },
-      { t: "ASIST.", sort: "asist" }, { t: "G+A", sort: "ga" }, { t: "G/PJ", sort: "gpp" },
-      { t: "DOBLETES", sort: "dobletes" }, { t: "HAT-TRICKS", sort: "hattricks" }, { t: "MVP", sort: "mvp" },
-      { t: "🟨", sort: "amarillas" }, { t: "🟥", sort: "rojas" }, { t: "RÉCORD" }, { t: "EFECT.", sort: "efect" },
-    ], jug.map(r => [r.name, r.pj, pct(r.pres), r.goles, r.torneo, r.copa, r.amistoso, r.asist, r.ga, dec(r.gpp),
-      r.dobletes, r.hattricks, r.mvp, r.amarillas, r.rojas, r.record, pct(r.efect)]), { id: "advPlayerTable", sorted: advSortKey })}
+    <p class="adv-note">Tocá una columna para ordenar. Récord = resultados con el jugador presente.${soloAmistosos ? "" : " Efect. = solo torneo y copa."}</p>
+    ${table(jugCols.map(c => ({ t: c.t, sort: c.sort })), jug.map(r => jugCols.map(c => c.v(r))), { id: "advPlayerTable", sorted: sortKey })}
     <div class="stats-section-title">POR RIVAL</div>
     ${table(["RIVAL", "PJ", "G", "E", "P", "GF", "GC", "DG"].map(t => ({ t })), rivales.map(([r, a]) => [r, a.pj, a.g, a.e, a.p, a.gf, a.gc, signed(a.dg)]))}
   `;
@@ -2593,13 +2779,18 @@ window.UI = window.App = {
 
   // ── Year selector ──
   onYearChange(year) {
-    selectedYear = year === 'TODOS' ? null : year;
+    selectedYear = year;
     Render.stats();
   },
 
   onTipoChange(tipo) {
     selectedTipo = tipo;
     Render.stats();
+  },
+
+  scrollToFilters() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('statsFilters').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   },
 
   // ── Tab switching ──
